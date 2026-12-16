@@ -1,0 +1,13 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function staff() { return request.auth != null && exists(/databases/$(database)/documents/staff/$(request.auth.uid)); }
+    match /members/{phone} {
+      function owner() { return request.auth != null && request.auth.token.email == phone + '@bourgi.example'; }
+      allow read: if staff() || owner();
+      allow create: if staff() || (owner() && request.resource.data.pts == 0 && request.resource.data.st == 0 && request.resource.data.hist.size() == 0);
+      allow update: if staff();
+    }
+    match /wins/{id} { allow read, write: if staff(); }
+  }
+}

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BOURGI cashier</title>
+<meta name="claude:search" content="A prototype cashier screen for a burger restaurant loyalty program. Scan a member QR code, add orders, use points, hand out free burgers and view members.">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Lilita+One&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1f120c;--red:#b81d13;--sun:#ffa114;--line:#e6dbd4;color-scheme:light;background:#fff;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:400 1rem/1.5 Figtree,system-ui,sans-serif}
+main{max-width:30rem;margin:auto;padding:20px 16px 110px}
+h1,h2,.brand{font-family:'Lilita One',Impact,sans-serif;font-weight:400;margin:0 0 12px}
+.brand{color:var(--red);font-size:1.8rem;text-align:center;border-bottom:6px double var(--sun);margin-bottom:24px}
+button,.btn{display:block;width:100%;min-height:49px;margin-top:12px;padding:10px;font:700 1rem Figtree,system-ui,sans-serif;text-align:center;border:2px solid var(--ink);border-radius:8px;background:var(--sun);color:var(--ink);box-shadow:0 4px 0 var(--ink);cursor:pointer}
+.red{background:var(--red);color:#fff}button:disabled{background:#fff;box-shadow:none;border-color:var(--line);color:#6b5a52}
+.box{border:2px solid var(--line);border-radius:16px;padding:16px;margin-top:16px;box-shadow:0 8px 20px rgba(31,18,12,.12)}
+.row{display:flex;gap:8px}input[type=search]{width:100%;min-height:49px;padding:0 14px;font:inherit;border:2px solid #857066;border-radius:12px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:#fff;border-top:2px solid var(--ink)}
+nav button{margin:0;box-shadow:none;border-color:transparent;background:#fff}nav button[aria-current]{background:var(--sun);border-color:var(--ink)}
+[role=status]{color:var(--red);font-weight:700}
+</style></head><body><main>
+<p class="brand">🍔 BOURGI Cashier</p>
+<section id="scan">
+<h1>Scan member</h1>
+<label class="btn" for="cam">📷 Scan QR code</label><input id="cam" type="file" accept="image/*" capture="environment" hidden>
+<button class="red" id="demo">Demo: scan a member</button>
+<p role="status" id="msg"></p>
+<div class="row"><input type="search" id="ph" inputmode="numeric" placeholder="Or type phone number" aria-label="Member phone number"><button id="find" style="margin:0;width:6rem">Find</button></div>
+<div class="box" id="client" hidden><h2 id="cname"></h2><p id="cinfo"></p>
+<div class="row"><button data-f="Meat">🥩 Meat</button><button data-f="Tuna">🐟 Tuna</button><button data-f="Chicken">🍗 Chicken</button></div>
+<button class="red" id="use">Use 20 points (1 DT off)</button></div>
+</section>
+<section id="wins" hidden><h1>Winning products</h1><div id="winList"></div></section>
+<section id="members" hidden><h1>Members and points</h1><input type="search" id="q" placeholder="Search a name" aria-label="Search members"><div id="list"></div></section>
+</main>
+<nav><button data-p="scan" aria-current="page">📷 Scan</button><button data-p="wins">🏆 Rewards</button><button data-p="members">👥 Members</button></nav>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+// BACKEND: replace api.load and api.save with calls to your server (make them async).
+const api={load(){try{return JSON.parse(localStorage.getItem('cashier'))}catch(e){return null}},save(d){try{localStorage.setItem('cashier',JSON.stringify(d))}catch(e){}}};
+const saved=api.load();
+const members=saved?saved.members:[{n:'Demo member',code:'20000000',pts:25,st:7,joined:'Today'},{n:'Sample: Yasmine',pts:60,st:4,joined:'Yesterday'},{n:'Sample: Ahmed',pts:112,st:2,joined:'12 Dec'}];
+const wins=saved?saved.wins:[{n:'Sample: Yasmine',food:'Chicken',given:false}];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function member(phone,name){let x=members.find(a=>a.code===phone);if(!x){x={n:name||'Member '+phone,code:phone,pts:0,st:0,joined:'Today'};members.unshift(x)}return x}
+let m;
+function draw(){
+api.save({members,wins});
+if(m){$('cname').textContent=m.n;$('cinfo').textContent=`${m.pts} points (${(m.pts/20).toFixed(2)} DT). Stamps: ${m.st} of 8.`;$('use').disabled=m.pts<20}
+$('list').innerHTML=members.filter(x=>x.n.toLowerCase().includes($('q').value.toLowerCase())).map(x=>`<div class="box"><strong>${esc(x.n)}</strong><br>${x.pts} points, ${x.st} of 8 stamps<br>Joined: ${x.joined}</div>`).join('')||'<p>No member found.</p>';
+$('winList').innerHTML=wins.map((w,i)=>`<div class="box"><strong>${esc(w.n)}</strong><br>Free ${w.food.toLowerCase()} burger<button data-w="${i}" ${w.given?'disabled':''}>${w.given?'Given':'Mark as given'}</button></div>`).join('')}
+function found(x){m=x;$('client').hidden=false;$('msg').textContent='Member found.';draw()}
+$('demo').onclick=()=>found(members[0]);
+$('cam').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const img=await createImageBitmap(f),k=Math.min(1,1000/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;const g=c.getContext('2d');g.drawImage(img,0,0,c.width,c.height);const r=jsQR(g.getImageData(0,0,c.width,c.height).data,c.width,c.height),x=r&&/^\uFEFF?BOURGI\|([2459]\d{7})\|(.*)$/.exec(r.data);if(x)found(member(x[1],x[2]));else{m=null;$('client').hidden=true;$('msg').textContent=r?'This code is not a known member.':'No QR code found. Try a closer photo.'}}catch(err){$('msg').textContent='The photo could not be read. Try again.'}e.target.value=''};
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const f=b.dataset.f;if(m.ask!==f){m.ask=f;$('msg').textContent=`Tap ${f} again to confirm the order.`;return}m.ask=null;const g=[5,10,12][m.st]||15;m.st++;m.pts+=g;let t=`${f} order added: +${g} points.`;if(m.st===8){m.st=0;wins.unshift({n:m.n,food:f,given:false});t+=` Card full: free ${f.toLowerCase()} burger!`}$('msg').textContent=t;draw()});
+$('use').onclick=()=>{m.pts-=20;$('msg').textContent='20 points used. Take 1 DT off.';draw()};
+$('winList').onclick=e=>{const i=e.target.dataset.w;if(i!==undefined){wins[i].given=true;draw()}};
+$('find').onclick=()=>{const p=$('ph').value.replace(/\s/g,'');if(/^[2459]\d{7}$/.test(p))found(member(p));else $('msg').textContent='Enter an 8-digit mobile number.'};
+$('q').oninput=draw;
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{for(const s of ['scan','wins','members'])$(s).hidden=s!==b.dataset.p;document.querySelectorAll('nav button').forEach(x=>x===b?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));scrollTo(0,0)});
+draw();
+</script><script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-auth-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script src="live-cashier.js"></script>
+</body></html>

@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BOURGI">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<title>BOURGI rewards</title>
+<meta name="claude:search" content="A prototype burger restaurant loyalty app. Log in or join, show a member QR code, check your points balance and history, and invite friends. White background with ketchup red and mustard yellow.">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Lilita+One&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#220e04;--soft:#57392a;--red:#b50d00;--sun:#ffc400;--line:#d9cbc2;color-scheme:light;background:#fff;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:400 1.0625rem/1.6 Figtree,system-ui,sans-serif}
+main{max-width:26rem;margin:auto;padding:1.5rem 1.25rem 7rem}
+h1,h2,.brand,.big{font-family:'Lilita One',Impact,sans-serif;font-weight:400;line-height:1.15}
+.brand{color:var(--red);font-size:2rem;margin:0 0 2rem;border-bottom:6px double var(--sun)}
+h1{font-size:2rem;margin:0 0 .75rem}h2{font-size:1.35rem;margin:2.5rem 0 .75rem}
+p{color:var(--soft);margin:0 0 1.25rem}
+label{display:block;font-weight:700;margin:1.25rem 0 .4rem}
+input{width:100%;font:inherit;padding:.8rem;border:2px solid #7a5744;border-radius:8px;background:#fff;color:var(--ink)}
+button{font:700 1rem Figtree,system-ui,sans-serif;min-height:2.75rem;padding:.6rem 1.25rem;margin-top:1.25rem;border-radius:8px;border:2px solid var(--ink);background:var(--sun);color:var(--ink);box-shadow:0 3px 0 var(--ink);cursor:pointer}
+button.alt{background:var(--red);color:#fff}button.link{background:none;border:0;box-shadow:none;color:var(--red);text-decoration:underline}
+button:disabled{background:#fff;color:var(--soft);border-color:var(--line);box-shadow:none}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.card{background:var(--red);border-radius:12px;padding:1.25rem;border-bottom:8px solid var(--sun)}.card p{color:#fff;margin:0}
+.big{display:block;color:#fff;font-size:3.5rem}
+.qr{width:13rem;min-height:13rem;margin:1rem auto;padding:.75rem;border:2px solid var(--ink);border-radius:12px}
+.qr img,.qr canvas{width:100%!important;height:auto!important}
+.stamps{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem}
+.stamps span{padding:.5rem;text-align:center;border:2px dashed #7a5744;border-radius:8px;font-weight:700}
+.stamps .done{background:var(--sun);border:2px solid var(--red)}
+ul{list-style:none;padding:0;margin:0}li{display:flex;justify-content:space-between;gap:1rem;padding:.8rem 0;border-bottom:1px solid var(--line)}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid var(--ink);display:flex;justify-content:center;gap:.5rem;padding:.6rem .5rem calc(.6rem + env(safe-area-inset-bottom,0px))}
+nav button{margin:0;flex:1;max-width:8rem;padding:.4rem;border-color:transparent;background:#fff;box-shadow:none}
+nav button[aria-current=page]{background:var(--sun);border-color:var(--ink)}
+[role=status]{color:var(--red);font-weight:700;margin:.75rem 0 0}
+.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+button{min-height:48px;touch-action:manipulation}input{min-height:52px}
+#form>button,#visit,#share{display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.brand,h1,h2,label{display:flex;align-items:center;gap:10px}.brand{justify-content:center;padding-bottom:8px}label{gap:8px}
+#link{overflow-wrap:anywhere}#out,#swap{min-height:48px;width:100%}
+nav{gap:8px}nav button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:60px;font-size:.875rem}
+li{align-items:center}li span{display:flex;align-items:center;gap:10px}
+:root{--soft:#3d2318;--line:#bfa99b}
+button:not(.link):not(nav button):not(:disabled){box-shadow:0 4px 0 var(--ink),0 10px 20px rgba(34,14,4,.25)}
+input{box-shadow:0 4px 12px rgba(34,14,4,.14)}
+.card{box-shadow:0 16px 32px rgba(181,13,0,.35);text-shadow:0 2px 4px rgba(0,0,0,.35)}
+.qr{background:#fff;box-shadow:0 16px 36px rgba(34,14,4,.22)}
+.stamps .done{box-shadow:0 6px 12px rgba(34,14,4,.25)}
+nav{background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 -8px 24px rgba(34,14,4,.16)}
+nav button{background:transparent}
+main{padding-top:16px}.brand{margin:0 0 32px}
+h1{margin:0 0 8px}h2{margin:32px 0 12px}p{margin:0 0 16px}
+label{margin:16px 0 8px}
+#codeBox p{margin:8px 0 0;font-size:.875rem}
+[role=status]{margin:12px 0 0}[role=status]:empty{margin:0}
+#form>button,#visit,#share{margin-top:24px}#swap,#out{margin-top:8px}
+.qr{margin:24px auto}.stamps{gap:8px;margin:0}.card{margin-top:16px}.card .big{margin-bottom:4px}
+li{padding:12px 0}#link{margin-top:12px;text-align:center;font-size:.875rem}
+:root{--ink:#1f120c;--soft:#4a3830;--red:#b81d13;--sun:#ffbc0d;--line:#e6dbd4}
+input,.stamps span{border-color:#857066}.stamps .done{border-color:var(--red)}
+.card{box-shadow:0 16px 32px rgba(184,29,19,.3)}
+:root{--sun:#ffa114}
+#auth h1{margin:0 0 8px}#intro{margin:0 0 32px}
+#form label{width:92%;margin:20px auto 8px}#form #nameBox label,#form>label{margin-top:0}
+#form input{display:block;width:92%;margin:0 auto;min-height:48px;height:48px;padding:0 14px;border-radius:12px}
+#form #codeBox p{width:92%;margin:8px auto 0}
+#form>button{margin-top:32px}#auth #swap{margin-top:12px;font-size:.875rem}
+#form label .i{opacity:.45}
+#nameBox:not([hidden])+label{margin-top:20px}
+#auth{max-width:320px;margin:0 auto}
+#form label,#form input,#form #codeBox p{width:100%;margin-left:0;margin-right:0}
+html{font-size:101.25%}body{font-size:1.0625rem}
+label[for=tel],label[for=code]{opacity:.65}#form label .i{opacity:.7}
+#auth{max-width:342px}
+#form input{height:49px;min-height:49px}#form>button{min-height:49px}
+.qr{width:13.5rem;min-height:13.5rem;max-width:100%}
+main{padding-top:32px}.brand{margin-bottom:56px}
+main:has(#home:not([hidden])){padding-top:20px}main:has(#home:not([hidden])) .brand{margin-bottom:16px}
+#home .qr{margin:32px auto}#home h2{margin-top:36px}
+#home h1+p{font-size:.875rem}
+.stamps{width:95%;margin:0 auto}.stamps span{border-radius:16px;height:2.6rem;padding:.4rem}
+.card{padding:10px 18px}.card .big{font-size:2.1rem;opacity:1;margin:0}.card p{font-size:.75rem;opacity:1}
+main:has(#account:not([hidden])){padding-top:32px}main:has(#account:not([hidden])) .brand{margin-bottom:24px}
+.promo{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:0 0 16px}#account .promo{margin:20px 0 0}
+nav button[data-p=invite]{position:relative}nav button[data-p=invite]::after{content:"+10";position:absolute;top:0;right:12px;background:var(--red);color:#fff;font-size:.7rem;border-radius:99px;padding:0 6px}
+#home:not([hidden]){display:flex;flex-direction:column}#home .promo{order:1;margin:20px 0 0}
+.promo{display:none!important}
+#note{position:fixed;z-index:5;top:calc(env(safe-area-inset-top,0px) + 8px);left:12px;right:12px;max-width:380px;margin:auto;display:flex;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 28px rgba(31,18,12,.25)}
+#note button#noteGo,#note button#noteX{margin:0;background:transparent;border:0;box-shadow:none}
+#noteGo{flex:1;display:flex;align-items:center;gap:12px;text-align:left;font-weight:400;font-size:.875rem;line-height:1.35;padding:10px 14px}#noteGo .i{color:var(--red)}#noteX{width:48px;padding:0}
+@media (prefers-reduced-motion:no-preference){#note{animation:drop .45s cubic-bezier(.2,1.3,.4,1)}#noteGo .i{animation:wiggle .7s .45s 2}section:not([hidden]){animation:in .3s ease-out}}
+@keyframes drop{from{transform:translateY(-130%);opacity:0}}@keyframes wiggle{25%{transform:rotate(-16deg)}75%{transform:rotate(16deg)}}@keyframes in{from{opacity:0;transform:translateY(12px)}}
+main:has(#invite:not([hidden])) .brand{margin-bottom:36px}#invite .qr{margin:28px auto}#invite #share{margin-top:12px}#invite #link{margin-top:16px}
+.picks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.picks button{margin:0;padding:8px 4px}#win h2{font-size:1.1rem;margin-top:20px}
+#ask{width:min(90vw,340px);border:0;border-radius:20px;padding:24px;color:var(--ink);background:#fff;box-shadow:0 24px 60px rgba(0,0,0,.4)}#ask::backdrop{background:rgba(31,18,12,.65)}#ask h2{margin:0 0 4px;justify-content:center}#ask p{text-align:center}
+#ask label{display:flex;align-items:center;gap:12px;min-height:48px;margin:8px 0 0;padding:0 14px;border:2px solid var(--line);border-radius:12px}#ask label:has(:checked){border-color:var(--red);background:#fff1d6}#ask input{width:20px;height:20px;min-height:0;margin:0;box-shadow:none;accent-color:#b81d13}#ask button{width:100%;margin-top:12px}
+@media (max-width:360px){main{padding-left:16px;padding-right:16px}h1{font-size:1.75rem}.big{font-size:3rem}}
+/* iPhone / Safari fixes */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,input{-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;color:var(--ink)}
+button.alt{color:#fff}button.link,#noteGo .i{color:var(--red)}button:disabled{color:var(--soft);opacity:1}
+input{font-size:max(16px,1em);border-radius:12px}
+#ask input[type=radio]{-webkit-appearance:radio;appearance:auto;padding:0;border:0;flex:none}
+button,nav,.brand,h1,h2,label{-webkit-user-select:none;user-select:none}
+body{min-height:100vh;min-height:100dvh}
+.i{-webkit-flex-shrink:0;flex-shrink:0}
+#ask{max-height:85vh;max-height:85dvh;overflow:auto;-webkit-overflow-scrolling:touch}
+#ask::backdrop{background:rgba(31,18,12,.65)}
+main{padding-left:max(1.25rem,env(safe-area-inset-left));padding-right:max(1.25rem,env(safe-area-inset-right))}
+</style></head><body><svg hidden xmlns="http://www.w3.org/2000/svg">
+<symbol id="burger" viewBox="0 0 24 24"><path d="M4 10a8 6 0 0 1 16 0zM3 14h18M5 18h14a0 0 0 0 1 0 0 3 3 0 0 1-3 2H8a3 3 0 0 1-3-2z"/></symbol>
+<symbol id="qri" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM20 14v6h-6"/></symbol>
+<symbol id="wallet" viewBox="0 0 24 24"><path d="M3 7h18v12H3zM3 7l13-3v3M16 13h2"/></symbol>
+<symbol id="gift" viewBox="0 0 24 24"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7C7 7 7 3 9 3s3 4 3 4 1-4 3-4 2 4-3 4"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><path d="M8 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0M4 21c1-8 15-8 16 0"/></symbol>
+<symbol id="phone" viewBox="0 0 24 24"><path d="M7 3h10v18H7zM11 18h2"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+</svg>
+<main>
+<p class="brand"><svg class="i"><use href="#burger"/></svg>BOURGI</p>
+
+<section id="auth">
+<h1 id="title">Log in</h1><p id="intro">See your points and member code.</p>
+<form id="form" novalidate>
+<div id="nameBox" hidden><label for="name"><svg class="i"><use href="#user"/></svg>Full name</label><input id="name" autocomplete="name"></div>
+<label for="tel"><svg class="i"><use href="#phone"/></svg>Mobile number, without +216</label><input id="tel" type="tel" autocomplete="tel-national">
+<div id="codeBox"><label for="code"><svg class="i"><use href="#lock"/></svg>4-digit code</label><input id="code" inputmode="numeric" maxlength="4" autocomplete="one-time-code"><p>Demo code: 1234. No SMS is sent.</p></div>
+<p role="status" id="err"></p>
+<button id="go">Log in</button>
+</form>
+<button class="link" id="swap">New here? Create an account</button>
+</section>
+
+<section id="home" hidden>
+<button class="promo"><svg class="i"><use href="#gift"/></svg><span>Invite a friend, get 10 points</span></button>
+<h1><svg class="i"><use href="#qri"/></svg>Your member code</h1><p>Show it at the counter to collect or use points.</p>
+<div class="qr" id="mine" role="img" aria-label="Your member QR code"></div>
+<h2><svg class="i"><use href="#burger"/></svg>Visit card</h2><div class="stamps" id="stamps"></div>
+<button class="alt" id="visit"><svg class="i"><use href="#qri"/></svg>Demo: place an order</button><div id="win" hidden><h2>Card full! Choose your free product</h2><div class="picks"><button data-f="Meat">🥩 Meat</button><button data-f="Tuna">🐟 Tuna</button><button data-f="Chicken">🍗 Chicken</button></div></div><p role="status" id="msg"></p>
+</section>
+
+<section id="account" hidden>
+<h1><svg class="i"><use href="#wallet"/></svg>My balance</h1>
+<div class="card"><span class="big" id="pts"></span><p>Worth <strong id="dt"></strong> off your order. 20 points = 1 DT.</p></div>
+<button class="promo"><svg class="i"><use href="#gift"/></svg><span>Invite a friend, get 10 points</span></button>
+<h2>Points history (sample)</h2><ul id="hist"></ul>
+<button class="link" id="out">Log out</button>
+</section>
+
+<section id="invite" hidden>
+<h1><svg class="i"><use href="#gift"/></svg>Invite a friend</h1><p>You get 10 points after their first order.</p>
+<div class="qr" id="ref" role="img" aria-label="Invitation QR code"></div>
+<button class="alt" id="share"><svg class="i"><use href="#gift"/></svg>Share my invitation</button><p role="status" id="smsg"></p><p id="link"></p>
+</section>
+
+<div id="note" hidden><button id="noteGo"><svg class="i"><use href="#gift"/></svg><span><strong>Invite a friend</strong><br>Get 10 points after their first order.</span></button><button id="noteX" aria-label="Close notification">✕</button></div>
+<dialog id="ask" aria-labelledby="askT"><h2 id="askT">Confirm this order?</h2><p>Choose what you ordered.</p><label><input type="radio" name="food" value="Meat">🥩 Meat</label><label><input type="radio" name="food" value="Tuna">🐟 Tuna</label><label><input type="radio" name="food" value="Chicken">🍗 Chicken</label><button id="yes" disabled>Confirm order</button><button id="no" class="link">Cancel</button></dialog>
+<nav id="nav" aria-label="Pages" hidden><button data-p="home"><svg class="i"><use href="#qri"/></svg>My code</button><button data-p="account"><svg class="i"><use href="#wallet"/></svg>Balance</button><button data-p="invite"><svg class="i"><use href="#gift"/></svg>Invite</button></nav>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),url='https://bourgi.tn/join/DEMO-8300';
+let join=false,pts,visits,hist,phone,fullName;
+// BACKEND: replace these two functions with calls to your server (make them async).
+const api={get(p){try{return JSON.parse(localStorage.getItem('member:'+p))}catch(e){return null}},save(p,d){try{localStorage.setItem('member:'+p,JSON.stringify(d))}catch(e){}}};
+function reset(){pts=25;visits=2;hist=[['Second visit',10],['First visit',5],['Welcome bonus',10]];$('visit').disabled=false;$('visit').hidden=false;$('win').hidden=true;$('msg').textContent=''}
+function draw(){api.save(phone,{name:fullName,pts,visits,hist});$('pts').textContent=pts+' points';$('dt').textContent=(pts/20).toFixed(2)+' DT';
+$('stamps').innerHTML=Array.from({length:8},(_,i)=>`<span class="${i<visits?'done':''}" aria-label="Visit ${i+1}${i<visits?', collected':''}">${i+1}</span>`).join('');
+$('hist').innerHTML=hist.map(h=>`<li><span><svg class="i"><use href="#burger"/></svg>${h[0]}</span><strong>${h[1]>0?'+':''}${h[1]}</strong></li>`).join('')}
+function show(p){for(const s of ['auth','home','account','invite'])$(s).hidden=s!==p;$('nav').hidden=p==='auth';
+document.querySelectorAll('nav button').forEach(b=>b.dataset.p===p?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0);notify(p)}
+let timer;function notify(p){const n=$('note');clearTimeout(timer);n.hidden=true;if(p==='auth'||p==='invite')return;void n.offsetWidth;n.hidden=false;timer=setTimeout(()=>n.hidden=true,4000)}
+$('noteX').onclick=()=>{clearTimeout(timer);$('note').hidden=true};$('noteGo').onclick=()=>show('invite');
+function mode(j){join=j;$('title').textContent=j?'Create your account':'Log in';$('intro').textContent=j?'Collect points and pay less on your next burger.':'See your points and member code.';
+$('nameBox').hidden=!j;$('go').textContent=j?'Create account':'Log in';$('swap').textContent=j?'Already a member? Log in':'New here? Create an account';$('err').textContent=''}
+function qr(id,t){$(id).textContent='';try{new QRCode($(id),{text:t,width:256,height:256})}catch(e){$(id).textContent='Code did not load. Reload the page.'}}
+$('swap').onclick=()=>mode(!join);
+$('form').onsubmit=e=>{e.preventDefault();const n=$('tel').value.replace(/\s/g,'').replace(/^(\+216|00216)/,'');
+const bad=join&&!$('name').value.trim()?'Enter your full name.':!/^[2459]\d{7}$/.test(n)?'Enter an 8-digit Tunisian mobile number.':$('code').value!=='1234'?'Enter the demo code 1234.':'';
+$('err').textContent=bad;if(bad)return;reset();phone=n;const s=api.get(n);fullName=$('name').value.trim()||(s&&s.name)||'Member';if(s){({pts,visits,hist}=s)}else if(join){pts=0;visits=0;hist=[]}draw();qr('mine','BOURGI|'+n+'|'+fullName.slice(0,30).replace(/\|/g,' '));qr('ref',url);$('link').textContent=url;show('home')};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.p));
+document.querySelectorAll('.promo').forEach(b=>b.onclick=()=>show('invite'));
+$('visit').onclick=()=>{document.querySelectorAll('[name=food]').forEach(r=>r.checked=false);$('yes').disabled=true;$('ask').showModal()};
+document.querySelectorAll('[name=food]').forEach(r=>r.onchange=()=>$('yes').disabled=false);
+$('no').onclick=()=>$('ask').close();
+$('yes').onclick=()=>{const item=document.querySelector('[name=food]:checked').value;$('ask').close();if(visits>=8){visits=0;$('win').hidden=true}const g=[5,10,12][visits]||15;visits++;pts+=g;hist.unshift(['Order '+visits+' ('+item+')',g]);draw();const full=visits===8;$('win').hidden=!full;$('visit').hidden=full;$('msg').textContent='Order added: +'+g+' points. '+(full?'Choose your reward.':(8-visits)+' more for a free product.')};
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{$('win').hidden=true;$('visit').hidden=false;visits=0;draw();$('msg').textContent='You won a free '+b.dataset.f.toLowerCase()+' burger! Show your code at the counter.'});
+$('out').onclick=()=>{$('form').reset();mode(false);show('auth')};
+$('share').onclick=async()=>{try{if(navigator.share)await navigator.share({title:'Join BOURGI',url});else{await navigator.clipboard.writeText(url);$('smsg').textContent='Link copied.'}}catch(e){if(e.name!=='AbortError')$('smsg').textContent='Copy the link below to share it.'}};
+</script><script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-auth-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script src="live.js"></script>
+</body></html>
